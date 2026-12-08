@@ -87,7 +87,7 @@ La demo arranca con una semana de pesos, comidas y series ya marcadas. Si no hay
 - 🗑️ **Sin galería de platos**: la foto se borra al guardar y solo queda el resultado
 - 🎯 **Objetivo diario** de kcal y proteína con barras de progreso
 - 🏋️ **Plan de 9 semanas** en 3 bloques: tren superior lunes, miércoles y viernes, inferior martes y jueves, con cada serie marcable
-- 🚴 **Cardio del día** con check propio: 30 min de bici hasta gastar 300 kcal
+- 🚴 **Bici 3 veces por semana**: 30 min hasta gastar 300 kcal, con un contador de 3 sesiones por semana del plan
 - 📅 **Semana y día a mano**: el plan no depende del calendario, para quien reparte una semana de entreno en más días
 - 💧 **Agua** con 5 shakers de 700 ml
 - ⚖️ **Peso diario con media móvil de 7 días**, para que un día de retención no engañe

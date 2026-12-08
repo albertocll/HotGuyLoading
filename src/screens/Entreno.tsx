@@ -24,7 +24,9 @@ export default function Entreno({ data, update }: Props) {
     total += n;
     for (let j = 0; j < n; j++) if (data.sets[`${week}-${day}-${i}-${j}`]) done++;
   });
-  const cardioKey = `${week}-${day}-cardio`;
+  // La bici va por semana del plan: 3 sesiones, el día que toque
+  const bikeKeys = [0, 1, 2].map((n) => `${week}-bici-${n}`);
+  const bikes = bikeKeys.filter((k) => data.sets[k]).length;
 
   const toggle = (k: string) => update((d) => ({ ...d, sets: { ...d.sets, [k]: !d.sets[k] } }));
   const pickWeek = (w: number) => update((d) => ({ ...d, settings: { ...d.settings, week: w } }));
@@ -71,15 +73,19 @@ export default function Entreno({ data, update }: Props) {
         ))}
       </View>
 
-      <Pressable onPress={() => toggle(cardioKey)} style={[st.card, st.between]}>
-        <View>
+      <View style={[st.card, st.between]}>
+        <View style={{ flex: 1 }}>
           <Text style={st.bold}>Bici · 30 min</Text>
-          <Text style={st.small}>Hasta gastar 300 kcal</Text>
+          <Text style={st.small}>{bikes} de 3 esta semana · 300 kcal</Text>
         </View>
-        <Text style={[st.bold, { color: data.sets[cardioKey] ? C.accent : C.muted }]}>
-          {data.sets[cardioKey] ? 'Hecho' : 'Pendiente'}
-        </Text>
-      </Pressable>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          {bikeKeys.map((k, n) => (
+            <Pressable key={k} onPress={() => toggle(k)} hitSlop={6} accessibilityLabel={`Sesión de bici ${n + 1}`}>
+              <View style={[st.dot, data.sets[k] && st.dotOn]} />
+            </Pressable>
+          ))}
+        </View>
+      </View>
     </ScrollView>
   );
 }

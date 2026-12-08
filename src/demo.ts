@@ -30,7 +30,7 @@ export function demoData(): Data {
   const sets: Record<string, boolean> = {};
   for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) sets[`6-0-${i}-${j}`] = true;
   sets['6-0-4-0'] = true;
-  sets['6-0-cardio'] = true;
+  sets['6-bici-0'] = true;
 
   return {
     settings: { ...DEFAULT_SETTINGS, provider: 'gemini', week: 6 },
