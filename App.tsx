@@ -1,0 +1,149 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Platform, Pressable, StatusBar as RNStatusBar, StyleSheet, Text, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import * as ImagePicker from 'expo-image-picker';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import * as Notifications from 'expo-notifications';
+import { C } from './src/theme';
+import { Data, dayStr, getKey, loadData, saveData, timeStr } from './src/storage';
+import { analyze } from './src/ai';
+import Hoy from './src/screens/Hoy';
+import Analisis, { Shot } from './src/screens/Analisis';
+import Entreno from './src/screens/Entreno';
+import Ajustes from './src/screens/Ajustes';
+
+type Tab = 'hoy' | 'entreno' | 'ajustes';
+
+// Márgenes para la barra de estado y la barra de navegación de Android (la app dibuja a pantalla completa)
+const TOP = Platform.OS === 'android' ? RNStatusBar.currentHeight ?? 24 : 44;
+const BOTTOM = Platform.OS === 'android' ? 40 : 24;
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
+});
+
+async function setupReminder() {
+  try {
+    if (Platform.OS === 'android') {
+      await Notifications.setNotificationChannelAsync('peso', { name: 'Peso diario', importance: Notifications.AndroidImportance.DEFAULT });
+    }
+    const perm = await Notifications.requestPermissionsAsync();
+    if (!perm.granted) return;
+    await Notifications.cancelAllScheduledNotificationsAsync();
+    await Notifications.scheduleNotificationAsync({
+      content: { title: 'Hot Guy Loading', body: 'Toca pesarse: en ayunas y después del baño.' },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: 8, minute: 0, channelId: 'peso' },
+    });
+  } catch {}
+}
+
+export default function App() {
+  const [data, setData] = useState<Data | null>(null);
+  const [tab, setTab] = useState<Tab>('hoy');
+  const [shot, setShot] = useState<Shot | null>(null);
+  const shotId = useRef(0);
+
+  useEffect(() => {
+    loadData().then(setData);
+    setupReminder();
+  }, []);
+
+  const update = useCallback((f: (d: Data) => Data) => {
+    setData((d) => {
+      if (!d) return d;
+      const n = f(d);
+      saveData(n);
+      return n;
+    });
+  }, []);
+
+  const takePhoto = async () => {
+    if (!data) return;
+    const key = await getKey(data.settings.provider);
+    if (!key) {
+      Alert.alert('Falta la clave', 'Pon la clave de la API en Ajustes antes de hacer la primera foto.');
+      setTab('ajustes');
+      return;
+    }
+    const perm = await ImagePicker.requestCameraPermissionsAsync();
+    if (!perm.granted) return Alert.alert('Sin cámara', 'Dale permiso de cámara a la app para analizar los platos.');
+    const res = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.8 });
+    if (res.canceled || !res.assets?.[0]) return;
+    const id = ++shotId.current;
+    const uri = res.assets[0].uri;
+    setShot({ uri, status: 'loading' });
+    try {
+      const img = await ImageManipulator.manipulate(uri).resize({ width: 1024 }).renderAsync();
+      const out = await img.saveAsync({ base64: true, compress: 0.7, format: SaveFormat.JPEG });
+      const r = await analyze(out.base64 || '', data.settings, key);
+      if (id === shotId.current) setShot({ uri, status: 'done', dish: r.dish, foods: r.foods });
+    } catch (e: any) {
+      if (id === shotId.current) setShot({ uri, status: 'error', error: e?.message || 'Error desconocido. Revisa la conexión y la clave.' });
+    }
+  };
+
+  const saveMeal = (name: string, kcal: number, protein: number) => {
+    update((d) => ({
+      ...d,
+      meals: [...d.meals, { id: String(Date.now()), date: dayStr(), time: timeStr(), name, kcal, protein }],
+    }));
+    setShot(null);
+    setTab('hoy');
+  };
+
+  if (!data) {
+    return (
+      <View style={[st.root, { alignItems: 'center', justifyContent: 'center' }]}>
+        <ActivityIndicator color={C.accent} />
+      </View>
+    );
+  }
+
+  return (
+    <>
+      <StatusBar style="light" />
+      <View style={[st.root, { paddingTop: TOP, paddingBottom: BOTTOM }]}>
+        <View style={{ flex: 1 }}>
+          {shot ? (
+            <Analisis
+              key={shot.uri + shot.status}
+              shot={shot}
+              margin={data.settings.margin}
+              onSave={saveMeal}
+              onRetake={takePhoto}
+              onBack={() => setShot(null)}
+            />
+          ) : tab === 'hoy' ? (
+            <Hoy data={data} update={update} onPhoto={takePhoto} />
+          ) : tab === 'entreno' ? (
+            <Entreno data={data} update={update} />
+          ) : (
+            <Ajustes data={data} update={update} />
+          )}
+        </View>
+        {!shot && (
+          <View style={st.nav}>
+            {([
+              ['hoy', 'Hoy'],
+              ['entreno', 'Entreno'],
+              ['ajustes', 'Ajustes'],
+            ] as [Tab, string][]).map(([t, label]) => (
+              <Pressable key={t} onPress={() => setTab(t)} style={st.navBtn}>
+                <View style={[st.navMark, tab === t && { backgroundColor: C.accent }]} />
+                <Text style={[st.navText, tab === t && { color: C.accent }]}>{label}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+      </View>
+    </>
+  );
+}
+
+const st = StyleSheet.create({
+  root: { flex: 1, backgroundColor: C.bg },
+  nav: { height: 64, flexDirection: 'row', backgroundColor: C.card, borderTopWidth: 1, borderTopColor: C.faint },
+  navBtn: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6 },
+  navMark: { width: 22, height: 3, borderRadius: 2, backgroundColor: 'transparent' },
+  navText: { color: C.muted, fontSize: 13, fontWeight: '700' },
+});

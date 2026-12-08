@@ -1,0 +1,69 @@
+import { Settings } from './storage';
+
+export type Food = { name: string; grams: number; kcal100: number; protein100: number };
+export type Analysis = { dish: string; foods: Food[] };
+
+const PROMPT = `Analiza la foto de este plato de comida.
+Identifica cada alimento por separado y estima los gramos de la ración que se ve.
+Si dudas entre dos cantidades, elige siempre la mayor.
+Cuenta el aceite, la mantequilla y las salsas aunque apenas se vean.
+Responde SOLO con JSON, sin texto antes ni después, con esta forma exacta:
+{"plato":"nombre corto del plato","alimentos":[{"nombre":"arroz blanco cocido","gramos":200,"kcal_100g":130,"proteina_100g":2.7}]}
+Si en la foto no hay comida, responde {"plato":"","alimentos":[]}.`;
+
+function parse(text: string): Analysis {
+  const a = text.indexOf('{');
+  const b = text.lastIndexOf('}');
+  if (a < 0 || b < 0) throw new Error('La IA no devolvió datos legibles.');
+  const j = JSON.parse(text.slice(a, b + 1));
+  const foods: Food[] = (j.alimentos || []).map((f: any) => ({
+    name: String(f.nombre || 'Alimento'),
+    grams: Math.max(0, Math.round(Number(f.gramos) || 0)),
+    kcal100: Number(f.kcal_100g) || 0,
+    protein100: Number(f.proteina_100g) || 0,
+  }));
+  if (!foods.length) throw new Error('No he encontrado comida en la foto.');
+  return { dish: String(j.plato || 'Comida'), foods };
+}
+
+async function claude(b64: string, s: Settings, key: string) {
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+    body: JSON.stringify({
+      model: s.claudeModel,
+      max_tokens: 1024,
+      messages: [
+        {
+          role: 'user',
+          content: [
+            { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: b64 } },
+            { type: 'text', text: PROMPT },
+          ],
+        },
+      ],
+    }),
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j?.error?.message || `Error ${r.status} de Claude`);
+  const t = (j.content || []).find((c: any) => c.type === 'text');
+  return parse(t?.text || '');
+}
+
+async function gemini(b64: string, s: Settings, key: string) {
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${s.geminiModel}:generateContent`, {
+    method: 'POST',
+    headers: { 'x-goog-api-key': key, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ inline_data: { mime_type: 'image/jpeg', data: b64 } }, { text: PROMPT }] }],
+      generationConfig: { responseMimeType: 'application/json' },
+    }),
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j?.error?.message || `Error ${r.status} de Gemini`);
+  return parse(j?.candidates?.[0]?.content?.parts?.[0]?.text || '');
+}
+
+export function analyze(b64: string, s: Settings, key: string): Promise<Analysis> {
+  return s.provider === 'gemini' ? gemini(b64, s, key) : claude(b64, s, key);
+}

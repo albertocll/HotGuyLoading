@@ -1,0 +1,91 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as SecureStore from 'expo-secure-store';
+
+export type Provider = 'claude' | 'gemini';
+
+export type Settings = {
+  provider: Provider;
+  claudeModel: string;
+  geminiModel: string;
+  kcalGoal: number;
+  proteinGoal: number;
+  margin: number;
+  startKg: number;
+  targetKg: number;
+  shakerMl: number;
+  waterGoalL: number;
+  week: number;
+};
+
+export const DEFAULT_SETTINGS: Settings = {
+  provider: 'claude',
+  claudeModel: 'claude-haiku-5-5',
+  geminiModel: 'gemini-flash-latest',
+  kcalGoal: 2400,
+  proteinGoal: 165,
+  margin: 10,
+  startKg: 87.3,
+  targetKg: 83,
+  shakerMl: 700,
+  waterGoalL: 3.5,
+  week: 1,
+};
+
+export type Meal = { id: string; date: string; time: string; name: string; kcal: number; protein: number };
+export type Weight = { date: string; kg: number };
+
+export type Data = {
+  settings: Settings;
+  meals: Meal[];
+  water: Record<string, number>;
+  weights: Weight[];
+  sets: Record<string, boolean>;
+};
+
+const KEY = 'hgl-data-v1';
+
+export async function loadData(): Promise<Data> {
+  const empty: Data = { settings: DEFAULT_SETTINGS, meals: [], water: {}, weights: [], sets: {} };
+  try {
+    const raw = await AsyncStorage.getItem(KEY);
+    if (!raw) return empty;
+    const d = JSON.parse(raw);
+    return { ...empty, ...d, settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) } };
+  } catch {
+    return empty;
+  }
+}
+
+export async function saveData(d: Data) {
+  await AsyncStorage.setItem(KEY, JSON.stringify(d));
+}
+
+export const getKey = (p: Provider) => SecureStore.getItemAsync('key_' + p);
+export const setKey = (p: Provider, v: string) => SecureStore.setItemAsync('key_' + p, v);
+
+const pad = (n: number) => String(n).padStart(2, '0');
+export const dayStr = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export const timeStr = (d = new Date()) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+export function weekAvg(weights: Weight[]): number | null {
+  const from = new Date();
+  from.setDate(from.getDate() - 6);
+  const lim = dayStr(from);
+  const last = weights.filter((w) => w.date >= lim);
+  if (!last.length) return weights.length ? weights[weights.length - 1].kg : null;
+  return last.reduce((s, w) => s + w.kg, 0) / last.length;
+}
+
+export function streak(meals: Meal[], goal: number): number {
+  const byDay: Record<string, number> = {};
+  meals.forEach((m) => (byDay[m.date] = (byDay[m.date] || 0) + m.kcal));
+  const ok = (k?: number) => !!k && k <= goal;
+  const d = new Date();
+  let n = ok(byDay[dayStr(d)]) ? 1 : 0;
+  for (;;) {
+    d.setDate(d.getDate() - 1);
+    if (!ok(byDay[dayStr(d)])) break;
+    n++;
+  }
+  return n;
+}
