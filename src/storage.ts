@@ -1,5 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
+import { demoData } from './demo';
 
 export type Provider = 'claude' | 'gemini';
 
@@ -48,7 +50,7 @@ export async function loadData(): Promise<Data> {
   const empty: Data = { settings: DEFAULT_SETTINGS, meals: [], water: {}, weights: [], sets: {} };
   try {
     const raw = await AsyncStorage.getItem(KEY);
-    if (!raw) return empty;
+    if (!raw) return Platform.OS === 'web' ? demoData() : empty;
     const d = JSON.parse(raw);
     return { ...empty, ...d, settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) } };
   } catch {
@@ -60,8 +62,11 @@ export async function saveData(d: Data) {
   await AsyncStorage.setItem(KEY, JSON.stringify(d));
 }
 
-export const getKey = (p: Provider) => SecureStore.getItemAsync('key_' + p);
-export const setKey = (p: Provider, v: string) => SecureStore.setItemAsync('key_' + p, v);
+// En el móvil la clave va cifrada en SecureStore. En la demo web solo se queda en este navegador.
+export const getKey = async (p: Provider) =>
+  Platform.OS === 'web' ? window.localStorage.getItem('key_' + p) : SecureStore.getItemAsync('key_' + p);
+export const setKey = async (p: Provider, v: string) =>
+  Platform.OS === 'web' ? window.localStorage.setItem('key_' + p, v) : SecureStore.setItemAsync('key_' + p, v);
 
 const pad = (n: number) => String(n).padStart(2, '0');
 export const dayStr = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;

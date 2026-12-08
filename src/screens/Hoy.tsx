@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { C, fmt } from '../theme';
+import { aviso } from '../aviso';
 import { Data, dayStr, streak, weekAvg } from '../storage';
 
 type Props = { data: Data; update: (f: (d: Data) => Data) => void; onPhoto: () => void };
@@ -28,13 +29,13 @@ export default function Hoy({ data, update, onPhoto }: Props) {
 
   const saveWeight = () => {
     const v = parseFloat(kgText.replace(',', '.'));
-    if (!(v > 30 && v < 250)) return Alert.alert('Peso no válido', 'Escribe el peso en kilos, por ejemplo 85,7.');
+    if (!(v > 30 && v < 250)) return aviso('Peso no válido', 'Escribe el peso en kilos, por ejemplo 85,7.');
     update((d) => ({ ...d, weights: [...d.weights.filter((w) => w.date !== today), { date: today, kg: v }].sort((a, b) => a.date.localeCompare(b.date)) }));
     setKgText('');
   };
 
   const removeMeal = (id: string, name: string) =>
-    Alert.alert('Borrar comida', `¿Borro "${name}"?`, [
+    aviso('Borrar comida', `¿Borro "${name}"?`, [
       { text: 'No' },
       { text: 'Borrar', style: 'destructive', onPress: () => update((d) => ({ ...d, meals: d.meals.filter((m) => m.id !== id) })) },
     ]);

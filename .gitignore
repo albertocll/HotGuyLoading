@@ -45,3 +45,6 @@ yarn-error.*
 *.aab
 build-log.txt
 build-status.txt
+
+# web export
+dist/

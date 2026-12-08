@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { C } from '../theme';
+import { aviso } from '../aviso';
 import { Data, getKey, Provider, setKey, Settings } from '../storage';
 
 type Props = { data: Data; update: (f: (d: Data) => Data) => void };
@@ -36,7 +37,7 @@ export default function Ajustes({ data, update }: Props) {
     const next: Partial<Settings> = {};
     for (const [k, label] of NUM) {
       const v = parseFloat((draft[k] || '').replace(',', '.'));
-      if (!(v > 0)) return Alert.alert('Revisa los datos', `"${label}" tiene que ser un número.`);
+      if (!(v > 0)) return aviso('Revisa los datos', `"${label}" tiene que ser un número.`);
       (next as any)[k] = v;
     }
     if (key.trim()) {
@@ -45,7 +46,7 @@ export default function Ajustes({ data, update }: Props) {
       setKeyText('');
     }
     update((d) => ({ ...d, settings: { ...d.settings, ...next } }));
-    Alert.alert('Guardado', 'Cambios guardados.');
+    aviso('Guardado', 'Cambios guardados.');
   };
 
   return (
@@ -77,7 +78,11 @@ export default function Ajustes({ data, update }: Props) {
         autoCorrect={false}
         style={st.input}
       />
-      <Text style={st.small}>Se guarda cifrada en el móvil y solo se usa para llamar a la IA.</Text>
+      <Text style={st.small}>
+        {Platform.OS === 'web'
+          ? 'En la demo se guarda solo en este navegador y solo se usa para llamar a la IA.'
+          : 'Se guarda cifrada en el móvil y solo se usa para llamar a la IA.'}
+      </Text>
 
       <Text style={[st.label, { marginTop: 8 }]}>Objetivos</Text>
       <View style={st.card}>
@@ -107,7 +112,7 @@ const st = StyleSheet.create({
   h1: { color: C.text, fontSize: 30, fontWeight: '800', marginBottom: 4 },
   label: { color: C.muted, fontSize: 13, fontWeight: '700' },
   text: { color: C.text, fontSize: 15 },
-  muted: { color: C.muted, fontSize: 14, width: 34 },
+  muted: { color: C.muted, fontSize: 14, width: 40 },
   small: { color: C.muted, fontSize: 12 },
   seg: { flexDirection: 'row', backgroundColor: C.faint, borderRadius: 14, padding: 4, gap: 4 },
   segBtn: { flex: 1, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
@@ -117,7 +122,7 @@ const st = StyleSheet.create({
   card: { backgroundColor: C.card, borderRadius: 16, paddingHorizontal: 16 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 52 },
   rowLine: { borderBottomWidth: 1, borderBottomColor: C.line },
-  num: { minWidth: 70, height: 40, color: C.text, fontSize: 15, fontWeight: '700', textAlign: 'right', paddingHorizontal: 8 },
+  num: { width: 80, height: 40, color: C.text, fontSize: 15, fontWeight: '700', textAlign: 'right', paddingHorizontal: 8 },
   cta: { height: 54, borderRadius: 16, backgroundColor: C.accent, alignItems: 'center', justifyContent: 'center', marginTop: 6 },
   ctaText: { color: C.onAccent, fontSize: 16, fontWeight: '800' },
 });

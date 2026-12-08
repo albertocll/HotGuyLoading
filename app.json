@@ -23,7 +23,11 @@
       ]
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "name": "Hot Guy Loading",
+      "backgroundColor": "#0E0F11",
+      "themeColor": "#0E0F11"
     },
     "plugins": [
       "expo-secure-store",
@@ -36,6 +40,9 @@
       ],
       "expo-notifications"
     ],
-    "backgroundColor": "#0E0F11"
+    "backgroundColor": "#0E0F11",
+    "experiments": {
+      "baseUrl": "/hot-guy-loading/demo"
+    }
   }
 }

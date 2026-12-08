@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Pressable, StatusBar as RNStatusBar, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StatusBar as RNStatusBar, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as Notifications from 'expo-notifications';
 import { C } from './src/theme';
+import { aviso } from './src/aviso';
 import { Data, dayStr, getKey, loadData, saveData, timeStr } from './src/storage';
 import { analyze } from './src/ai';
+import { demoFoods } from './src/demo';
 import Hoy from './src/screens/Hoy';
 import Analisis, { Shot } from './src/screens/Analisis';
 import Entreno from './src/screens/Entreno';
@@ -15,14 +17,18 @@ import Ajustes from './src/screens/Ajustes';
 type Tab = 'hoy' | 'entreno' | 'ajustes';
 
 // Márgenes para la barra de estado y la barra de navegación de Android (la app dibuja a pantalla completa)
-const TOP = Platform.OS === 'android' ? RNStatusBar.currentHeight ?? 24 : 44;
-const BOTTOM = Platform.OS === 'android' ? 40 : 24;
+const WEB = Platform.OS === 'web';
+const TOP = Platform.OS === 'android' ? RNStatusBar.currentHeight ?? 24 : WEB ? 0 : 44;
+const BOTTOM = Platform.OS === 'android' ? 40 : WEB ? 0 : 24;
 
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
-});
+if (!WEB) {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
+  });
+}
 
 async function setupReminder() {
+  if (WEB) return;
   try {
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync('peso', { name: 'Peso diario', importance: Notifications.AndroidImportance.DEFAULT });
@@ -60,13 +66,19 @@ export default function App() {
   const takePhoto = async () => {
     if (!data) return;
     const key = await getKey(data.settings.provider);
+    if (!key && WEB) {
+      const uri = 'demo-plato.jpg'; // está en public/, se sirve junto a la demo
+      setShot({ uri, status: 'done', dish: 'Pollo al curry con arroz (ejemplo)', foods: demoFoods });
+      aviso('Análisis de ejemplo', 'Esto es un ejemplo. Para analizar tus propias fotos, pon tu clave de Gemini en Ajustes.');
+      return;
+    }
     if (!key) {
-      Alert.alert('Falta la clave', 'Pon la clave de la API en Ajustes antes de hacer la primera foto.');
+      aviso('Falta la clave', 'Pon la clave de la API en Ajustes antes de hacer la primera foto.');
       setTab('ajustes');
       return;
     }
-    const perm = await ImagePicker.requestCameraPermissionsAsync();
-    if (!perm.granted) return Alert.alert('Sin cámara', 'Dale permiso de cámara a la app para analizar los platos.');
+    const perm = WEB ? { granted: true } : await ImagePicker.requestCameraPermissionsAsync();
+    if (!perm.granted) return aviso('Sin cámara', 'Dale permiso de cámara a la app para analizar los platos.');
     const res = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.8 });
     if (res.canceled || !res.assets?.[0]) return;
     const id = ++shotId.current;

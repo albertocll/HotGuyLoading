@@ -29,7 +29,13 @@ function parse(text: string): Analysis {
 async function claude(b64: string, s: Settings, key: string) {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
-    headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+    headers: {
+      'x-api-key': key,
+      'anthropic-version': '2023-06-01',
+      'content-type': 'application/json',
+      // necesaria para llamar a la API desde la demo web
+      'anthropic-dangerous-direct-browser-access': 'true',
+    },
     body: JSON.stringify({
       model: s.claudeModel,
       max_tokens: 1024,
