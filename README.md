@@ -105,7 +105,7 @@ La demo arranca con una semana de pesos, comidas y series ya marcadas. Si no hay
 ### App móvil
 - **Framework:** React Native 0.88 con Expo SDK 58
 - **Lenguaje:** TypeScript 6
-- **Cámara:** `expo-image-picker`, y `expo-image-manipulator` para reducir la foto a 1024 px antes de mandarla
+- **Cámara:** `expo-image-picker`, y `expo-image-manipulator` para reducir la foto a 768 px antes de mandarla
 - **Almacenamiento:** AsyncStorage para comidas, pesos, agua y series, y `expo-secure-store` (Keystore de Android) para la clave
 - **Notificaciones:** `expo-notifications` para el recordatorio diario
 - **Web:** `react-native-web` para la demo
@@ -126,7 +126,7 @@ La demo arranca con una semana de pesos, comidas y series ya marcadas. Si no hay
 ```mermaid
 flowchart LR
     Cam["📸 Cámara"] --> App["📱 App Expo<br/>React Native + TypeScript"]
-    App -- "Foto reducida a 1024 px" --> IA["🤖 Gemini Flash<br/>o Claude Haiku"]
+    App -- "Foto reducida a 768 px" --> IA["🤖 Gemini Flash<br/>o Claude Haiku"]
     IA -- "JSON con alimentos y gramos" --> App
     App --> Store[("💾 AsyncStorage<br/>comidas, peso, agua, series")]
     App --> Key[("🔐 SecureStore<br/>clave de la IA")]

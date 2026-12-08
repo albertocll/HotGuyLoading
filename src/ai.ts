@@ -73,17 +73,31 @@ async function claude(b64: string, s: Settings, key: string, hint?: string) {
 }
 
 async function gemini(b64: string, s: Settings, key: string, hint?: string) {
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${s.geminiModel}:generateContent`, {
-    method: 'POST',
-    headers: { 'x-goog-api-key': key, 'content-type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts: [...(b64 ? [{ inline_data: { mime_type: 'image/jpeg', data: b64 } }] : []), { text: prompt(hint, !!b64) }] }],
-      generationConfig: { responseMimeType: 'application/json' },
-    }),
-  });
-  const j = await r.json();
+  const contents = [{ parts: [...(b64 ? [{ inline_data: { mime_type: 'image/jpeg', data: b64 } }] : []), { text: prompt(hint, !!b64) }] }];
+  const call = (fast: boolean) =>
+    fetch(`https://generativelanguage.googleapis.com/v1beta/models/${s.geminiModel}:generateContent`, {
+      method: 'POST',
+      headers: { 'x-goog-api-key': key, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        contents,
+        generationConfig: {
+          responseMimeType: 'application/json',
+          // Los Flash nuevos "piensan" a nivel medio por defecto; para un plato basta con poco
+          ...(fast ? { thinkingConfig: { thinkingLevel: 'LOW' } } : {}),
+        },
+      }),
+    });
+  let r = await call(true);
+  let j = await r.json();
+  // Si el modelo no acepta ese ajuste, se repite sin él
+  if (r.status === 400 && /think/i.test(j?.error?.message || '')) {
+    r = await call(false);
+    j = await r.json();
+  }
   if (!r.ok) throw new Error(j?.error?.message || `Error ${r.status} de Gemini`);
-  return parse(j?.candidates?.[0]?.content?.parts?.[0]?.text || '');
+  const parts = j?.candidates?.[0]?.content?.parts || [];
+  const out = parts.filter((p: any) => p.text && !p.thought).map((p: any) => p.text).join('');
+  return parse(out);
 }
 
 export function analyze(b64: string, s: Settings, key: string, hint?: string): Promise<Analysis> {

@@ -87,8 +87,8 @@ export default function App() {
     lastB64.current = '';
     setShot({ uri, status: 'loading' });
     try {
-      const img = await ImageManipulator.manipulate(uri).resize({ width: 1024 }).renderAsync();
-      const out = await img.saveAsync({ base64: true, compress: 0.7, format: SaveFormat.JPEG });
+      const img = await ImageManipulator.manipulate(uri).resize({ width: 768 }).renderAsync();
+      const out = await img.saveAsync({ base64: true, compress: 0.6, format: SaveFormat.JPEG });
       lastB64.current = out.base64 || '';
       const r = await analyze(lastB64.current, data.settings, key, text);
       if (id === shotId.current) setShot({ uri, status: 'done', dish: r.dish, foods: r.foods });

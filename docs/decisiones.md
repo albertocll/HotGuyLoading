@@ -19,7 +19,7 @@ El objetivo es perder grasa, así que equivocarse por exceso es mejor que por de
 
 ## La foto no se guarda
 
-La foto se reduce a 1024 px, se manda a la IA y se descarta al guardar. Solo queda el nombre del plato, las kcal y la proteína. Así no se llena la galería ni el almacenamiento de la app.
+La foto se reduce a 768 px, se manda a la IA y se descarta al guardar. Solo queda el nombre del plato, las kcal y la proteína. Así no se llena la galería ni el almacenamiento de la app.
 
 ## Peso con media de 7 días
 
