@@ -31,13 +31,19 @@ export default function Analisis({ shot, margin, onSave, onRetake, onBack, onHin
   return (
     <ScrollView contentContainerStyle={st.wrap}>
       <Pressable onPress={onBack} style={st.back}><Text style={st.muted}>‹ Hoy</Text></Pressable>
-      <Image source={{ uri: shot.uri }} style={st.photo} />
-      <Text style={st.small}>La foto se borra al guardar. Solo queda el resultado.</Text>
+      {shot.uri ? (
+        <>
+          <Image source={{ uri: shot.uri }} style={st.photo} />
+          <Text style={st.small}>La foto se borra al guardar. Solo queda el resultado.</Text>
+        </>
+      ) : (
+        <Text style={st.small}>Análisis a partir de lo que has escrito, sin foto.</Text>
+      )}
 
       {shot.status === 'loading' && (
         <View style={st.center}>
           <ActivityIndicator color={C.accent} size="large" />
-          <Text style={st.muted}>Mirando qué hay en el plato…</Text>
+          <Text style={st.muted}>{shot.uri ? 'Mirando qué hay en el plato…' : 'Calculando lo que has comido…'}</Text>
         </View>
       )}
 
@@ -90,7 +96,7 @@ export default function Analisis({ shot, margin, onSave, onRetake, onBack, onHin
           <Pressable style={[st.ghost, !hint.trim() && { opacity: 0.4 }]} onPress={sendHint} disabled={!hint.trim()}>
             <Text style={st.text}>Volver a analizar con esto</Text>
           </Pressable>
-          <Text style={st.small}>Usa la misma foto. La IA se fía de lo que escribes y mira la foto para los gramos.</Text>
+          <Text style={st.small}>{shot.uri ? 'Usa la misma foto. La IA se fía de lo que escribes y mira la foto para los gramos.' : 'Cuanto más concreto, mejor: cantidades, cómo está hecho, salsas.'}</Text>
         </View>
       )}
 

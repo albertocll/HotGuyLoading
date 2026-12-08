@@ -4,9 +4,10 @@ import { C, fmt } from '../theme';
 import { aviso } from '../aviso';
 import { Data, dayStr, streak, weekAvg } from '../storage';
 
-type Props = { data: Data; update: (f: (d: Data) => Data) => void; onPhoto: () => void };
+type Props = { data: Data; update: (f: (d: Data) => Data) => void; onPhoto: (text: string) => void; onText: (text: string) => void };
 
-export default function Hoy({ data, update, onPhoto }: Props) {
+export default function Hoy({ data, update, onPhoto, onText }: Props) {
+  const [meal, setMeal] = useState('');
   const s = data.settings;
   const today = dayStr();
   const meals = data.meals.filter((m) => m.date === today);
@@ -82,8 +83,27 @@ export default function Hoy({ data, update, onPhoto }: Props) {
         </View>
       </View>
 
-      <Pressable style={st.cta} onPress={onPhoto}>
+      <View style={[st.card, { gap: 10 }]}>
+        <Text style={st.bold}>¿Qué has comido?</Text>
+        <TextInput
+          value={meal}
+          onChangeText={setMeal}
+          placeholder="Ej.: lentejas con chorizo y un trozo de pan"
+          placeholderTextColor={C.off}
+          style={st.mealInput}
+          multiline
+        />
+        <Text style={st.small}>Opcional con foto: la IA lo usa como pista. Sin foto, analiza solo el texto.</Text>
+      </View>
+      <Pressable style={st.cta} onPress={() => { onPhoto(meal); setMeal(''); }}>
         <Text style={st.ctaText}>Hacer foto al plato</Text>
+      </Pressable>
+      <Pressable
+        style={[st.ghostBtn, !meal.trim() && { opacity: 0.4 }]}
+        disabled={!meal.trim()}
+        onPress={() => { onText(meal); setMeal(''); }}
+      >
+        <Text style={st.bold}>Analizar solo con el texto</Text>
       </Pressable>
 
       <View style={[st.card, st.between, { paddingVertical: 8 }]}>
@@ -167,6 +187,8 @@ const st = StyleSheet.create({
   fill: { height: '100%', backgroundColor: C.accent, borderRadius: 6 },
   sep: { height: 1, backgroundColor: C.line },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  mealInput: { minHeight: 52, borderRadius: 12, borderWidth: 1, borderColor: C.border, backgroundColor: C.bg, color: C.text, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, textAlignVertical: 'top' },
+  ghostBtn: { height: 50, borderRadius: 16, borderWidth: 1.5, borderColor: C.off, alignItems: 'center', justifyContent: 'center' },
   cta: { height: 56, borderRadius: 16, backgroundColor: C.accent, alignItems: 'center', justifyContent: 'center' },
   ctaText: { color: C.onAccent, fontSize: 16, fontWeight: '800' },
   shakerHit: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },

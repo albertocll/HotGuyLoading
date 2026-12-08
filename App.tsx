@@ -64,7 +64,7 @@ export default function App() {
     });
   }, []);
 
-  const takePhoto = async () => {
+  const takePhoto = async (text = '') => {
     if (!data) return;
     const key = await getKey(data.settings.provider);
     if (!key && WEB) {
@@ -90,10 +90,30 @@ export default function App() {
       const img = await ImageManipulator.manipulate(uri).resize({ width: 1024 }).renderAsync();
       const out = await img.saveAsync({ base64: true, compress: 0.7, format: SaveFormat.JPEG });
       lastB64.current = out.base64 || '';
-      const r = await analyze(lastB64.current, data.settings, key);
+      const r = await analyze(lastB64.current, data.settings, key, text);
       if (id === shotId.current) setShot({ uri, status: 'done', dish: r.dish, foods: r.foods });
     } catch (e: any) {
       if (id === shotId.current) setShot({ uri, status: 'error', error: e?.message || 'Error desconocido. Revisa la conexión y la clave.' });
+    }
+  };
+
+  // Analiza solo con lo que el usuario escribe, sin foto
+  const analyzeText = async (text: string) => {
+    if (!data || !text.trim()) return;
+    const key = await getKey(data.settings.provider);
+    if (!key) {
+      aviso('Falta la clave', 'Pon la clave de la API en Ajustes para analizar lo que has comido.');
+      setTab('ajustes');
+      return;
+    }
+    const id = ++shotId.current;
+    lastB64.current = '';
+    setShot({ uri: '', status: 'loading' });
+    try {
+      const r = await analyze('', data.settings, key, text);
+      if (id === shotId.current) setShot({ uri: '', status: 'done', dish: r.dish, foods: r.foods });
+    } catch (e: any) {
+      if (id === shotId.current) setShot({ uri: '', status: 'error', error: e?.message || 'Error desconocido. Revisa la conexión y la clave.' });
     }
   };
 
@@ -101,7 +121,7 @@ export default function App() {
   const reanalyze = async (hint: string) => {
     if (!data || !shot) return;
     const key = await getKey(data.settings.provider);
-    if (!key || !lastB64.current) {
+    if (!key) {
       aviso('Falta la clave', 'Para analizar con tu pista, pon tu clave de la IA en Ajustes.');
       return;
     }
@@ -144,12 +164,12 @@ export default function App() {
               shot={shot}
               margin={data.settings.margin}
               onSave={saveMeal}
-              onRetake={takePhoto}
+              onRetake={() => takePhoto()}
               onHint={reanalyze}
               onBack={() => setShot(null)}
             />
           ) : tab === 'hoy' ? (
-            <Hoy data={data} update={update} onPhoto={takePhoto} />
+            <Hoy data={data} update={update} onPhoto={takePhoto} onText={analyzeText} />
           ) : tab === 'entreno' ? (
             <Entreno data={data} update={update} />
           ) : (

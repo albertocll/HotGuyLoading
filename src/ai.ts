@@ -11,8 +11,18 @@ Responde SOLO con JSON, sin texto antes ni después, con esta forma exacta:
 {"plato":"nombre corto del plato","alimentos":[{"nombre":"arroz blanco cocido","gramos":200,"kcal_100g":130,"proteina_100g":2.7}]}
 Si en la foto no hay comida, responde {"plato":"","alimentos":[]}.`;
 
-// Si el usuario dice qué es el plato, se añade como pista al prompt
-const prompt = (hint?: string) =>
+const TEXT_PROMPT = `El usuario te cuenta lo que ha comido, sin foto.
+Separa cada alimento y estima los gramos de una ración normal tirando a generosa.
+Si dice una cantidad, úsala. Si dudas entre dos cantidades, elige siempre la mayor.
+Cuenta el aceite, la mantequilla y las salsas aunque no los nombre si el plato suele llevarlos.
+Responde SOLO con JSON, sin texto antes ni después, con esta forma exacta:
+{"plato":"nombre corto del plato","alimentos":[{"nombre":"arroz blanco cocido","gramos":200,"kcal_100g":130,"proteina_100g":2.7}]}`;
+
+// Si el usuario dice qué es el plato, se añade como pista al prompt. Sin foto, solo cuenta el texto.
+const prompt = (hint?: string, hasImage = true) =>
+  !hasImage
+    ? `${TEXT_PROMPT}\nLo que ha comido: "${(hint || '').trim()}"`
+    :
   hint?.trim()
     ? `${PROMPT}\nEl usuario dice que en la foto hay: "${hint.trim()}". Fíate de lo que dice para saber qué alimentos son y usa la foto para estimar los gramos.`
     : PROMPT;
@@ -49,8 +59,8 @@ async function claude(b64: string, s: Settings, key: string, hint?: string) {
         {
           role: 'user',
           content: [
-            { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: b64 } },
-            { type: 'text', text: prompt(hint) },
+            ...(b64 ? [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: b64 } }] : []),
+            { type: 'text', text: prompt(hint, !!b64) },
           ],
         },
       ],
@@ -67,7 +77,7 @@ async function gemini(b64: string, s: Settings, key: string, hint?: string) {
     method: 'POST',
     headers: { 'x-goog-api-key': key, 'content-type': 'application/json' },
     body: JSON.stringify({
-      contents: [{ parts: [{ inline_data: { mime_type: 'image/jpeg', data: b64 } }, { text: prompt(hint) }] }],
+      contents: [{ parts: [...(b64 ? [{ inline_data: { mime_type: 'image/jpeg', data: b64 } }] : []), { text: prompt(hint, !!b64) }] }],
       generationConfig: { responseMimeType: 'application/json' },
     }),
   });

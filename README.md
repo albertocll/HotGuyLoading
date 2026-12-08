@@ -82,6 +82,8 @@ La demo arranca con una semana de pesos, comidas y series ya marcadas. Si no hay
 ## ✨ Características
 
 - 📸 **Calorías por foto**: la IA identifica cada alimento, estima los gramos y calcula kcal y proteína
+- ✍️ **Dile lo que has comido**: escribe el plato antes de la foto para darle una pista a la IA, o analiza solo con el texto si no tienes foto
+- 💬 **Corrígela si se equivoca**: dile qué es el plato y vuelve a analizar la misma foto
 - ➕ **Ajuste rápido de gramos** con botones de más y menos, de 10 en 10 g y de 5 en 5 g para aceites y salsas
 - 🛡️ **Margen de seguridad** configurable (10 % por defecto) que redondea hacia arriba
 - 🗑️ **Sin galería de platos**: la foto se borra al guardar y solo queda el resultado
