@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hot Guy Loading · calorías por foto y plan de entreno</title>
+<meta name="description" content="App Android open source: haces una foto al plato, la IA calcula calorías y proteína, y llevas tu plan de entrenamiento, el agua y el peso en el mismo sitio.">
+<meta property="og:title" content="Hot Guy Loading">
+<meta property="og:description" content="Calorías por foto con IA y plan de entrenamiento de 9 semanas. Open source.">
+<meta property="og:image" content="https://albertocll.github.io/hot-guy-loading/img/1-hoy.jpg">
+<meta name="theme-color" content="#0E0F11">
+<link rel="icon" href="favicon.png">
+<style>
+  :root {
+    --bg: #0E0F11; --card: #1A1C20; --line: #2A2D33; --text: #F2F2F0;
+    --muted: #9BA1A9; --accent: #C6F432; --on: #0E0F11;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    line-height: 1.55; -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  header { position: sticky; top: 0; z-index: 10; background: rgba(14,15,17,.85); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: .14em; font-size: 13px; color: var(--accent); text-decoration: none; }
+  .brand img { width: 30px; height: 30px; border-radius: 8px; }
+  .loadbar { width: 70px; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+  .loadbar i { display: block; height: 100%; width: 0; background: var(--accent); animation: load 2.4s ease-out forwards; }
+  @keyframes load { to { width: 72%; } }
+  nav a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600; margin-left: 24px; }
+  nav a:hover { color: var(--text); }
+
+  .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: center; padding: 72px 0 88px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); border: 1px solid #3a4a10; background: #1b2208; padding: 6px 12px; border-radius: 999px; margin-bottom: 22px; }
+  h1 { font-size: clamp(40px, 6vw, 68px); line-height: 1.02; letter-spacing: -.03em; font-weight: 850; }
+  h1 span { color: var(--accent); }
+  .lead { color: var(--muted); font-size: 19px; margin: 22px 0 32px; max-width: 34em; }
+  .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 22px; border-radius: 14px; font-weight: 800; font-size: 15px; text-decoration: none; border: 1px solid var(--line); background: var(--card); transition: transform .15s, border-color .15s; }
+  .btn:hover { transform: translateY(-2px); border-color: #444a52; }
+  .btn.main { background: var(--accent); color: var(--on); border-color: var(--accent); }
+  .btn svg { width: 18px; height: 18px; }
+  .note { color: var(--muted); font-size: 13px; margin-top: 16px; }
+
+  .phone { position: relative; width: 384px; height: 790px; margin: 0 auto; border-radius: 48px; background: #050506; padding: 12px; box-shadow: 0 0 0 2px #2a2d33, 0 40px 90px rgba(198,244,50,.10), 0 30px 60px rgba(0,0,0,.6); }
+  .phone iframe, .phone img { width: 100%; height: 100%; border: 0; border-radius: 38px; display: block; background: var(--bg); object-fit: cover; object-position: top; }
+  .phone .label { position: absolute; bottom: -38px; left: 0; right: 0; text-align: center; color: var(--muted); font-size: 13px; }
+
+  section { padding: 88px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: clamp(30px, 4vw, 44px); letter-spacing: -.02em; line-height: 1.1; font-weight: 820; margin-bottom: 14px; }
+  .sub { color: var(--muted); font-size: 17px; max-width: 40em; margin-bottom: 48px; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 26px; }
+  .card .n { font-size: 13px; font-weight: 800; color: var(--accent); letter-spacing: .1em; }
+  .card h3 { font-size: 19px; margin: 10px 0 8px; }
+  .card p { color: var(--muted); font-size: 15px; }
+
+  .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+  .shots figure { text-align: center; }
+  .shots img { width: 100%; border-radius: 26px; border: 1px solid var(--line); display: block; }
+  .shots figcaption { color: var(--muted); font-size: 14px; margin-top: 12px; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: s; }
+  .step { padding: 26px; border-radius: 20px; border: 1px dashed #3a3e45; }
+  .step::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--accent); color: var(--on); font-weight: 900; margin-bottom: 16px; }
+  .step h3 { font-size: 18px; margin-bottom: 6px; }
+  .step p { color: var(--muted); font-size: 15px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9em; background: #23262b; padding: 2px 6px; border-radius: 6px; }
+
+  .stack { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { padding: 10px 16px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-weight: 700; font-size: 14px; }
+  .chip b { color: var(--accent); font-weight: 800; }
+
+  .final { text-align: center; }
+  .final .ctas { justify-content: center; }
+  footer { border-top: 1px solid var(--line); padding: 32px 0; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; padding: 48px 0 72px; }
+    .grid, .steps { grid-template-columns: 1fr; }
+    .shots { grid-template-columns: repeat(2, 1fr); }
+    nav { display: none; }
+  }
+  @media (max-width: 420px) { .phone { width: 100%; max-width: 384px; height: 760px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="img/icon.png" alt="">HOT GUY LOADING <span class="loadbar"><i></i></span></a>
+    <nav>
+      <a href="#que-hace">Qué hace</a>
+      <a href="#capturas">Capturas</a>
+      <a href="#como">Cómo empezar</a>
+      <a href="https://github.com/albertocll/hot-guy-loading">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <span class="tag">Open source · Android</span>
+      <h1>Foto al plato.<br><span>Calorías hechas.</span></h1>
+      <p class="lead">Una app para perder grasa sin apuntar nada a mano. La IA mira tu plato, estima los gramos y te da calorías y proteína. Y en el mismo sitio llevas el plan de entreno de 9 semanas, el agua y el peso.</p>
+      <div class="ctas">
+        <a class="btn main" href="https://github.com/albertocll/hot-guy-loading/releases/download/v1.0.0/HotGuyLoading.apk">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg>
+          Descargar APK
+        </a>
+        <a class="btn" href="demo/">Probar la demo</a>
+        <a class="btn" href="https://github.com/albertocll/hot-guy-loading">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+          Código
+        </a>
+      </div>
+      <p class="note">Gratis. Usa tu propia clave de Gemini (tiene capa gratuita) o de Claude.</p>
+    </div>
+    <div>
+      <div class="phone">
+        <iframe src="demo/" title="Demo de Hot Guy Loading" loading="lazy"></iframe>
+        <div class="label">Esto es la demo real. Tócala.</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<section id="que-hace">
+  <div class="wrap">
+    <h2>Lo que hace, sin rollo</h2>
+    <p class="sub">La hice para mí, para bajar de 87,3 a 83 kg sin pasarme el día contando. Todo se queda en el móvil: no hay servidor ni cuenta.</p>
+    <div class="grid">
+      <div class="card"><div class="n">01</div><h3>Calorías por foto</h3><p>La IA separa cada alimento y estima los gramos. Si duda, coge la cantidad mayor y cuenta el aceite y las salsas.</p></div>
+      <div class="card"><div class="n">02</div><h3>Corriges con un toque</h3><p>Cada alimento tiene botones de más y menos. Encima se suma un margen de seguridad del 10 % que puedes cambiar.</p></div>
+      <div class="card"><div class="n">03</div><h3>La foto no se guarda</h3><p>Se manda a la IA, se analiza y al guardar solo queda el resultado. Nada de galería llena de platos.</p></div>
+      <div class="card"><div class="n">04</div><h3>Plan de 9 semanas</h3><p>3 bloques de 3 semanas, tren superior lunes, miércoles y viernes, inferior martes y jueves. Marcas cada serie y el cardio.</p></div>
+      <div class="card"><div class="n">05</div><h3>Peso con media de 7 días</h3><p>Te pesas cada mañana y la app hace la media. Un día de sushi y retención no te arruina la gráfica mental.</p></div>
+      <div class="card"><div class="n">06</div><h3>Agua, racha y cuenta atrás</h3><p>5 shakers de 700 ml al día, días seguidos cumpliendo calorías y los kilos que te faltan para el objetivo.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="capturas">
+  <div class="wrap">
+    <h2>Así se ve</h2>
+    <p class="sub">Modo oscuro, verde lima y nada que no uses.</p>
+    <div class="shots">
+      <figure><img src="img/1-hoy.jpg" alt="Pantalla Hoy" loading="lazy"><figcaption>Hoy</figcaption></figure>
+      <figure><img src="img/2-analisis.jpg" alt="Análisis de un plato" loading="lazy"><figcaption>Análisis del plato</figcaption></figure>
+      <figure><img src="img/3-entreno.jpg" alt="Plan de entrenamiento" loading="lazy"><figcaption>Entreno</figcaption></figure>
+      <figure><img src="img/4-ajustes.jpg" alt="Ajustes" loading="lazy"><figcaption>Ajustes</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="como">
+  <div class="wrap">
+    <h2>Cómo empezar</h2>
+    <p class="sub">Cinco minutos y la tienes funcionando.</p>
+    <div class="steps">
+      <div class="step"><h3>Instala el APK</h3><p>Descárgalo en tu Android, ábrelo y acepta instalar desde orígenes desconocidos.</p></div>
+      <div class="step"><h3>Saca tu clave gratis</h3><p>En <code>aistudio.google.com</code>, "Crear clave de API". Empieza por <code>AIza</code>.</p></div>
+      <div class="step"><h3>Pégala en Ajustes</h3><p>Elige Gemini Flash, pega la clave y guarda. Ya puedes hacerle fotos a tus platos.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Con qué está hecha</h2>
+    <p class="sub">Una sola base de código en TypeScript. El APK se compila en local con Gradle.</p>
+    <div class="stack">
+      <span class="chip"><b>React Native</b> 0.88</span>
+      <span class="chip"><b>Expo</b> SDK 58</span>
+      <span class="chip"><b>TypeScript</b></span>
+      <span class="chip"><b>Gemini Flash</b> visión</span>
+      <span class="chip"><b>Claude Haiku</b> 5.5 visión</span>
+      <span class="chip">expo-secure-store</span>
+      <span class="chip">AsyncStorage</span>
+      <span class="chip">expo-image-picker</span>
+      <span class="chip">expo-image-manipulator</span>
+      <span class="chip">expo-notifications</span>
+      <span class="chip">Gradle</span>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2>Cargando versión mejorada<span style="color:var(--accent)">…</span></h2>
+    <p class="sub" style="margin: 0 auto 32px">Licencia MIT. Cógela, cámbiale el plan y el saludo, y hazla tuya.</p>
+    <div class="ctas">
+      <a class="btn main" href="https://github.com/albertocll/hot-guy-loading/releases/download/v1.0.0/HotGuyLoading.apk">Descargar APK</a>
+      <a class="btn" href="https://github.com/albertocll/hot-guy-loading">Ver en GitHub</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Hecha por <a href="https://github.com/albertocll">Alberto Claros López</a> · Sevilla</span>
+    <span>Las calorías de una foto son una estimación, no un dato de laboratorio.</span>
+  </div>
+</footer>
+
+</body>
+</html>
