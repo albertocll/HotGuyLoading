@@ -89,6 +89,9 @@
     nav { display: none; }
   }
   @media (max-width: 420px) { .phone { width: 100%; max-width: 384px; height: 760px; } }
+  .qr { margin: 40px auto 0; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .qr img { width: 180px; height: 180px; border-radius: 18px; border: 1px solid var(--line); }
+  .qr p { color: var(--muted); font-size: 14px; margin: 0; max-width: 300px; }
 </style>
 </head>
 <body>
@@ -200,6 +203,10 @@
     <div class="ctas">
       <a class="btn main" href="https://github.com/albertocll/HotGuyLoading/releases/download/v1.0.0/HotGuyLoading.apk">Descargar APK</a>
       <a class="btn" href="https://github.com/albertocll/HotGuyLoading">Ver en GitHub</a>
+    </div>
+    <div class="qr">
+      <img src="img/qr-apk.png" alt="Código QR que descarga el APK" width="180" height="180">
+      <p>¿Estás en el ordenador? Escanea con el móvil y la descarga empieza sola.</p>
     </div>
   </div>
 </section>

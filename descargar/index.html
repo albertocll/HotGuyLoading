@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Descargando Hot Guy Loading</title>
+<meta name="theme-color" content="#0E0F11">
+<link rel="icon" href="../favicon.png">
+<meta http-equiv="refresh" content="1;url=https://github.com/albertocll/HotGuyLoading/releases/download/v1.0.0/HotGuyLoading.apk">
+<style>
+  :root { --bg: #0E0F11; --card: #1A1C20; --line: #2A2D33; --text: #F2F2F0; --muted: #9BA1A9; --accent: #C6F432; --on: #0E0F11; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 24px; }
+  .box { max-width: 420px; width: 100%; text-align: center; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 36px 28px; }
+  img { width: 72px; height: 72px; border-radius: 16px; }
+  h1 { font-size: 24px; margin: 18px 0 8px; }
+  p { color: var(--muted); font-size: 15px; line-height: 1.5; margin: 0 0 22px; }
+  .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin: 0 0 26px; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--accent); animation: load 1.2s ease-out forwards; }
+  @keyframes load { to { width: 100%; } }
+  .btn { display: inline-block; background: var(--accent); color: var(--on); font-weight: 800; text-decoration: none; padding: 14px 22px; border-radius: 12px; }
+  .small { font-size: 13px; margin: 22px 0 0; }
+  .small a { color: var(--text); }
+</style>
+</head>
+<body>
+  <div class="box">
+    <img src="../img/icon.png" alt="Icono de Hot Guy Loading">
+    <h1>Descargando el APK…</h1>
+    <p>La descarga empieza sola en un segundo. Cuando termine, ábrelo y acepta instalar apps de fuera de Play Store.</p>
+    <div class="bar"><i></i></div>
+    <a class="btn" href="https://github.com/albertocll/HotGuyLoading/releases/download/v1.0.0/HotGuyLoading.apk">Si no empieza, pulsa aquí</a>
+    <p class="small">Solo para Android de 64 bits. <a href="../">Volver a la web</a></p>
+  </div>
+</body>
+</html>
