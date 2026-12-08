@@ -12,7 +12,7 @@
 
 **Web:** [albertocll.github.io/HotGuyLoading](https://albertocll.github.io/HotGuyLoading/) · [Demo en el navegador](https://albertocll.github.io/HotGuyLoading/demo/)
 
-**Pruébala en Android:** [descarga el APK](https://github.com/albertocll/HotGuyLoading/releases/download/v1.0.0/HotGuyLoading.apk). Solo necesitas una clave gratuita de Gemini para analizar tus fotos. Más abajo está [cómo conseguirla](#-la-clave-de-la-ia).
+**Pruébala en Android:** [descarga el APK](https://github.com/albertocll/HotGuyLoading/releases/latest/download/HotGuyLoading.apk). Solo necesitas una clave gratuita de Gemini para analizar tus fotos. Más abajo está [cómo conseguirla](#-la-clave-de-la-ia).
 
 ![Hot Guy Loading: pantalla Hoy, análisis de un plato y plan de entreno](docs/img/mockup.png)
 
@@ -50,7 +50,7 @@ A 8 de diciembre de 2026, la app está terminada y la uso a diario.
   <a href="https://albertocll.github.io/HotGuyLoading/descargar/"><img src="docs/img/qr-apk.png" alt="Código QR que descarga el APK" width="180"></a>
 </p>
 
-Escanea el código con el móvil o [descarga el APK](https://github.com/albertocll/HotGuyLoading/releases/download/v1.0.0/HotGuyLoading.apk) y ábrelo. Android pedirá permiso para instalar apps de fuera de Play Store. Solo funciona en móviles Android de 64 bits, que son prácticamente todos los de los últimos años.
+Escanea el código con el móvil o [descarga el APK](https://github.com/albertocll/HotGuyLoading/releases/latest/download/HotGuyLoading.apk) y ábrelo. Android pedirá permiso para instalar apps de fuera de Play Store. Solo funciona en móviles Android de 64 bits, que son prácticamente todos los de los últimos años.
 
 Es la app real, sin datos de ejemplo. Para que la cámara analice platos hay que poner una clave de IA en Ajustes (ver [la clave de la IA](#-la-clave-de-la-ia)).
 
