@@ -4,9 +4,9 @@ App Android personal para perder grasa sin volverse loco contando calorías. Le 
 
 La hice para mí, para bajar de 87,3 kg a 83 kg. El código está abierto por si a alguien le sirve como base para la suya.
 
-- Web del proyecto: https://albertocll.github.io/hot-guy-loading/
-- Demo en el navegador: https://albertocll.github.io/hot-guy-loading/demo/
-- Descargar el APK: https://github.com/albertocll/hot-guy-loading/releases/latest
+- Web del proyecto: https://albertocll.github.io/HotGuyLoading/
+- Demo en el navegador: https://albertocll.github.io/HotGuyLoading/demo/
+- Descargar el APK: https://github.com/albertocll/HotGuyLoading/releases/latest
 
 <p align="center">
   <img src="docs/capturas/1-hoy.png" width="200" alt="Pantalla Hoy">
