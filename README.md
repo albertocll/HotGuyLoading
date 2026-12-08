@@ -47,7 +47,7 @@ A 8 de diciembre de 2026, la app está terminada y la uso a diario.
 ### el APK
 
 <p align="center">
-  <a href="https://github.com/albertocll/HotGuyLoading/releases/download/v1.0.0/HotGuyLoading.apk"><img src="docs/img/qr-apk.png" alt="Código QR que descarga el APK" width="180"></a>
+  <a href="https://albertocll.github.io/HotGuyLoading/descargar/"><img src="docs/img/qr-apk.png" alt="Código QR que descarga el APK" width="180"></a>
 </p>
 
 Escanea el código con el móvil o [descarga el APK](https://github.com/albertocll/HotGuyLoading/releases/download/v1.0.0/HotGuyLoading.apk) y ábrelo. Android pedirá permiso para instalar apps de fuera de Play Store. Solo funciona en móviles Android de 64 bits, que son prácticamente todos los de los últimos años.
