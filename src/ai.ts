@@ -11,6 +11,12 @@ Responde SOLO con JSON, sin texto antes ni después, con esta forma exacta:
 {"plato":"nombre corto del plato","alimentos":[{"nombre":"arroz blanco cocido","gramos":200,"kcal_100g":130,"proteina_100g":2.7}]}
 Si en la foto no hay comida, responde {"plato":"","alimentos":[]}.`;
 
+// Si el usuario dice qué es el plato, se añade como pista al prompt
+const prompt = (hint?: string) =>
+  hint?.trim()
+    ? `${PROMPT}\nEl usuario dice que en la foto hay: "${hint.trim()}". Fíate de lo que dice para saber qué alimentos son y usa la foto para estimar los gramos.`
+    : PROMPT;
+
 function parse(text: string): Analysis {
   const a = text.indexOf('{');
   const b = text.lastIndexOf('}');
@@ -26,7 +32,7 @@ function parse(text: string): Analysis {
   return { dish: String(j.plato || 'Comida'), foods };
 }
 
-async function claude(b64: string, s: Settings, key: string) {
+async function claude(b64: string, s: Settings, key: string, hint?: string) {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: {
@@ -44,7 +50,7 @@ async function claude(b64: string, s: Settings, key: string) {
           role: 'user',
           content: [
             { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: b64 } },
-            { type: 'text', text: PROMPT },
+            { type: 'text', text: prompt(hint) },
           ],
         },
       ],
@@ -56,12 +62,12 @@ async function claude(b64: string, s: Settings, key: string) {
   return parse(t?.text || '');
 }
 
-async function gemini(b64: string, s: Settings, key: string) {
+async function gemini(b64: string, s: Settings, key: string, hint?: string) {
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${s.geminiModel}:generateContent`, {
     method: 'POST',
     headers: { 'x-goog-api-key': key, 'content-type': 'application/json' },
     body: JSON.stringify({
-      contents: [{ parts: [{ inline_data: { mime_type: 'image/jpeg', data: b64 } }, { text: PROMPT }] }],
+      contents: [{ parts: [{ inline_data: { mime_type: 'image/jpeg', data: b64 } }, { text: prompt(hint) }] }],
       generationConfig: { responseMimeType: 'application/json' },
     }),
   });
@@ -70,6 +76,6 @@ async function gemini(b64: string, s: Settings, key: string) {
   return parse(j?.candidates?.[0]?.content?.parts?.[0]?.text || '');
 }
 
-export function analyze(b64: string, s: Settings, key: string): Promise<Analysis> {
-  return s.provider === 'gemini' ? gemini(b64, s, key) : claude(b64, s, key);
+export function analyze(b64: string, s: Settings, key: string, hint?: string): Promise<Analysis> {
+  return s.provider === 'gemini' ? gemini(b64, s, key, hint) : claude(b64, s, key, hint);
 }

@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { C, fmt } from '../theme';
 import { Food } from '../ai';
 
 export type Shot = { uri: string; status: 'loading' | 'done' | 'error'; dish?: string; foods?: Food[]; error?: string };
-type Props = { shot: Shot; margin: number; onSave: (name: string, kcal: number, protein: number) => void; onRetake: () => void; onBack: () => void };
+type Props = { shot: Shot; margin: number; onSave: (name: string, kcal: number, protein: number) => void; onRetake: () => void; onBack: () => void; onHint: (hint: string) => void };
 
-export default function Analisis({ shot, margin, onSave, onRetake, onBack }: Props) {
+export default function Analisis({ shot, margin, onSave, onRetake, onBack, onHint }: Props) {
   const [grams, setGrams] = useState<number[] | null>(null);
+  const [hint, setHint] = useState('');
+  const sendHint = () => hint.trim() && onHint(hint.trim());
   const foods = shot.foods || [];
   const g = grams ?? foods.map((f) => f.grams);
   const k = 1 + margin / 100;
@@ -74,6 +76,25 @@ export default function Analisis({ shot, margin, onSave, onRetake, onBack }: Pro
       )}
 
       {shot.status !== 'loading' && (
+        <View style={[st.card, { gap: 10 }]}>
+          <Text style={st.bold}>{shot.status === 'error' ? 'Dile qué hay en el plato' : '¿No es eso? Dile qué es'}</Text>
+          <TextInput
+            value={hint}
+            onChangeText={setHint}
+            placeholder="Ej.: tortilla de patatas con pimientos"
+            placeholderTextColor={C.off}
+            style={st.input}
+            returnKeyType="send"
+            onSubmitEditing={sendHint}
+          />
+          <Pressable style={[st.ghost, !hint.trim() && { opacity: 0.4 }]} onPress={sendHint} disabled={!hint.trim()}>
+            <Text style={st.text}>Volver a analizar con esto</Text>
+          </Pressable>
+          <Text style={st.small}>Usa la misma foto. La IA se fía de lo que escribes y mira la foto para los gramos.</Text>
+        </View>
+      )}
+
+      {shot.status !== 'loading' && (
         <Pressable style={st.ghost} onPress={onRetake}><Text style={st.text}>Repetir foto</Text></Pressable>
       )}
     </ScrollView>
@@ -99,5 +120,6 @@ const st = StyleSheet.create({
   totalNum: { color: C.text, fontSize: 24, fontWeight: '800' },
   cta: { height: 54, borderRadius: 16, backgroundColor: C.accent, alignItems: 'center', justifyContent: 'center' },
   ctaText: { color: C.onAccent, fontSize: 16, fontWeight: '800' },
+  input: { minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: C.border, backgroundColor: C.bg, color: C.text, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15 },
   ghost: { height: 48, borderRadius: 16, borderWidth: 1.5, borderColor: C.off, alignItems: 'center', justifyContent: 'center' },
 });

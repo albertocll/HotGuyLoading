@@ -48,6 +48,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('hoy');
   const [shot, setShot] = useState<Shot | null>(null);
   const shotId = useRef(0);
+  const lastB64 = useRef('');
 
   useEffect(() => {
     loadData().then(setData);
@@ -83,11 +84,32 @@ export default function App() {
     if (res.canceled || !res.assets?.[0]) return;
     const id = ++shotId.current;
     const uri = res.assets[0].uri;
+    lastB64.current = '';
     setShot({ uri, status: 'loading' });
     try {
       const img = await ImageManipulator.manipulate(uri).resize({ width: 1024 }).renderAsync();
       const out = await img.saveAsync({ base64: true, compress: 0.7, format: SaveFormat.JPEG });
-      const r = await analyze(out.base64 || '', data.settings, key);
+      lastB64.current = out.base64 || '';
+      const r = await analyze(lastB64.current, data.settings, key);
+      if (id === shotId.current) setShot({ uri, status: 'done', dish: r.dish, foods: r.foods });
+    } catch (e: any) {
+      if (id === shotId.current) setShot({ uri, status: 'error', error: e?.message || 'Error desconocido. Revisa la conexión y la clave.' });
+    }
+  };
+
+  // Vuelve a analizar la misma foto con lo que el usuario dice que es
+  const reanalyze = async (hint: string) => {
+    if (!data || !shot) return;
+    const key = await getKey(data.settings.provider);
+    if (!key || !lastB64.current) {
+      aviso('Falta la clave', 'Para analizar con tu pista, pon tu clave de la IA en Ajustes.');
+      return;
+    }
+    const id = ++shotId.current;
+    const uri = shot.uri;
+    setShot({ uri, status: 'loading' });
+    try {
+      const r = await analyze(lastB64.current, data.settings, key, hint);
       if (id === shotId.current) setShot({ uri, status: 'done', dish: r.dish, foods: r.foods });
     } catch (e: any) {
       if (id === shotId.current) setShot({ uri, status: 'error', error: e?.message || 'Error desconocido. Revisa la conexión y la clave.' });
@@ -123,6 +145,7 @@ export default function App() {
               margin={data.settings.margin}
               onSave={saveMeal}
               onRetake={takePhoto}
+              onHint={reanalyze}
               onBack={() => setShot(null)}
             />
           ) : tab === 'hoy' ? (
