@@ -17,7 +17,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.albertocll.hotguyloading",
+      "package": "com.albertocll.hotguyloading","versionCode": 2,
       "permissions": [
         "CAMERA"
       ]
