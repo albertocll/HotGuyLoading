@@ -3,7 +3,7 @@ import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, Text
 import { C, fmt } from '../theme';
 import { Food } from '../ai';
 
-export type Shot = { uri: string; status: 'loading' | 'done' | 'error'; dish?: string; foods?: Food[]; error?: string };
+export type Shot = { uri: string; status: 'loading' | 'done' | 'error'; dish?: string; foods?: Food[]; error?: string; note?: string };
 type Props = { shot: Shot; margin: number; onSave: (name: string, kcal: number, protein: number) => void; onRetake: () => void; onBack: () => void; onHint: (hint: string) => void };
 
 export default function Analisis({ shot, margin, onSave, onRetake, onBack, onHint }: Props) {
@@ -57,6 +57,7 @@ export default function Analisis({ shot, margin, onSave, onRetake, onBack, onHin
       {shot.status === 'done' && (
         <>
           <Text style={st.h1}>{shot.dish}</Text>
+          {!!shot.note && <Text style={st.small}>{shot.note}</Text>}
           <View style={[st.card, { paddingVertical: 4 }]}>
             {rows.map((r, i) => (
               <View key={i} style={st.item}>
@@ -96,7 +97,7 @@ export default function Analisis({ shot, margin, onSave, onRetake, onBack, onHin
           <Pressable style={[st.ghost, !hint.trim() && { opacity: 0.4 }]} onPress={sendHint} disabled={!hint.trim()}>
             <Text style={st.text}>Volver a analizar con esto</Text>
           </Pressable>
-          <Text style={st.small}>{shot.uri ? 'Usa la misma foto. La IA se fía de lo que escribes y mira la foto para los gramos.' : 'Cuanto más concreto, mejor: cantidades, cómo está hecho, salsas.'}</Text>
+          <Text style={st.small}>{shot.uri ? 'Usa la misma foto. La IA lo toma como pista y manda lo que se ve en la foto.' : 'Cuanto más concreto, mejor: cantidades, cómo está hecho, salsas.'}</Text>
         </View>
       )}
 

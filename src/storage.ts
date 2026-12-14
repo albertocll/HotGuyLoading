@@ -19,10 +19,16 @@ export type Settings = {
   week: number;
 };
 
+// Modelos de Gemini fijados por versión (nada de alias -latest, que cambian sin avisar)
+export const GEMINI_MODELS = [
+  { id: 'gemini-3.5-flash-lite', label: 'Flash-Lite (gratis, recomendado)' },
+  { id: 'gemini-3.8-flash', label: 'Flash (gratis, 20/día)' },
+];
+
 export const DEFAULT_SETTINGS: Settings = {
   provider: 'claude',
   claudeModel: 'claude-haiku-5-5',
-  geminiModel: 'gemini-flash-latest',
+  geminiModel: 'gemini-3.5-flash-lite',
   kcalGoal: 2400,
   proteinGoal: 165,
   margin: 10,
@@ -52,7 +58,10 @@ export async function loadData(): Promise<Data> {
     const raw = await AsyncStorage.getItem(KEY);
     if (!raw) return Platform.OS === 'web' ? demoData() : empty;
     const d = JSON.parse(raw);
-    return { ...empty, ...d, settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) } };
+    const settings: Settings = { ...DEFAULT_SETTINGS, ...(d.settings || {}) };
+    // Quien tenía guardado un modelo antiguo (gemini-flash-latest) pasa al de por defecto
+    if (!GEMINI_MODELS.some((m) => m.id === settings.geminiModel)) settings.geminiModel = DEFAULT_SETTINGS.geminiModel;
+    return { ...empty, ...d, settings };
   } catch {
     return empty;
   }

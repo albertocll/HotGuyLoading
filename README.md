@@ -111,7 +111,7 @@ La demo arranca con una semana de pesos, comidas y series ya marcadas. Si no hay
 - **Web:** `react-native-web` para la demo
 
 ### IA
-- **Gemini Flash** (`gemini-flash-latest`), con capa gratuita
+- **Gemini Flash-Lite** (`gemini-3.5-flash-lite`, por defecto) o **Gemini Flash** (`gemini-3.8-flash`), con capa gratuita
 - **Claude Haiku 5.5** (`claude-haiku-5-5`), de pago por uso
 - Un solo prompt para los dos, que obliga a responder en JSON con nombre, gramos, kcal por 100 g y proteína por 100 g de cada alimento
 
@@ -169,7 +169,7 @@ HotGuyLoading/
 3. Ponle un nombre, deja el proyecto por defecto y pulsa "Crear clave".
 4. Copia la clave. Empieza por `AIza`.
 
-La capa gratuita tiene un límite de peticiones al día, de sobra para unas cuantas fotos. En la capa gratuita Google puede usar lo que mandas para mejorar sus modelos. Si no te convence, usa Claude.
+La capa gratuita tiene un límite de peticiones al día y por proyecto. Con Flash-Lite da para bastantes fotos; con Flash el límite es mucho más bajo. Si guardas también una clave de Claude, la app la usa de reserva cuando Gemini falla. En la capa gratuita Google puede usar lo que mandas para mejorar sus modelos. Si no te convence, usa Claude.
 
 ### Claude (de pago)
 

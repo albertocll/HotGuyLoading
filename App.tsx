@@ -91,7 +91,7 @@ export default function App() {
       const out = await img.saveAsync({ base64: true, compress: 0.6, format: SaveFormat.JPEG });
       lastB64.current = out.base64 || '';
       const r = await analyze(lastB64.current, data.settings, key, text);
-      if (id === shotId.current) setShot({ uri, status: 'done', dish: r.dish, foods: r.foods });
+      if (id === shotId.current) setShot({ uri, status: 'done', dish: r.dish, foods: r.foods, note: r.note });
     } catch (e: any) {
       if (id === shotId.current) setShot({ uri, status: 'error', error: e?.message || 'Error desconocido. Revisa la conexión y la clave.' });
     }
@@ -111,7 +111,7 @@ export default function App() {
     setShot({ uri: '', status: 'loading' });
     try {
       const r = await analyze('', data.settings, key, text);
-      if (id === shotId.current) setShot({ uri: '', status: 'done', dish: r.dish, foods: r.foods });
+      if (id === shotId.current) setShot({ uri: '', status: 'done', dish: r.dish, foods: r.foods, note: r.note });
     } catch (e: any) {
       if (id === shotId.current) setShot({ uri: '', status: 'error', error: e?.message || 'Error desconocido. Revisa la conexión y la clave.' });
     }
@@ -130,7 +130,7 @@ export default function App() {
     setShot({ uri, status: 'loading' });
     try {
       const r = await analyze(lastB64.current, data.settings, key, hint);
-      if (id === shotId.current) setShot({ uri, status: 'done', dish: r.dish, foods: r.foods });
+      if (id === shotId.current) setShot({ uri, status: 'done', dish: r.dish, foods: r.foods, note: r.note });
     } catch (e: any) {
       if (id === shotId.current) setShot({ uri, status: 'error', error: e?.message || 'Error desconocido. Revisa la conexión y la clave.' });
     }
